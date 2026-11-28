@@ -1,0 +1,709 @@
+/* ============================================================
+   سجل الأراضي الفلاحية — التنسيق الكامل للتطبيق (RTL / Cairo)
+   ============================================================ */
+
+:root {
+  --field-green: #2f5d3a;
+  --field-green-dark: #24482d;
+  --field-green-soft: #e4f0e6;
+  --wheat-gold: #c9a227;
+  --wheat-gold-dark: #a8871b;
+  --sage-background: #eef2ea;
+  --surface: #ffffff;
+  --text-primary: #1f2a22;
+  --text-secondary: #5b6b5f;
+  --border-color: #d7e0d3;
+  --danger-red: #b23b3b;
+  --danger-red-soft: #fdecec;
+  --shadow-soft: 0 8px 22px rgba(47, 93, 58, 0.08);
+  --radius-large: 16px;
+  --radius-medium: 10px;
+  --font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--sage-background);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--field-green);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+h1,
+h2 {
+  line-height: 1.4;
+}
+
+/* ---------- الهيكل العام ---------- */
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  background-color: var(--field-green);
+  color: #ffffff;
+  box-shadow: var(--shadow-soft);
+}
+
+.app-header__inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.app-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.app-header__brand:hover {
+  text-decoration: none;
+}
+
+.app-header__brand-mark {
+  font-size: 1.4rem;
+}
+
+.app-header__tagline {
+  margin: 0;
+  color: #f4e7bd;
+  font-size: 0.9rem;
+}
+
+.app-header__nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.app-header__nav-link {
+  color: #f4e7bd;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-medium);
+  transition: background-color 0.15s ease;
+}
+
+.app-header__nav-link:hover {
+  text-decoration: none;
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page__heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--field-green-dark);
+}
+
+.page-subtitle {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+}
+
+.section-title {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--field-green-dark);
+}
+
+.land-count {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: rgba(201, 162, 39, 0.2);
+  color: #7a6212;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 999px;
+  padding: 0.2rem 0.85rem;
+  font-size: 0.95rem;
+  width: fit-content;
+}
+
+.land-count strong {
+  font-size: 1.05rem;
+}
+
+/* ---------- البطاقات ---------- */
+
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-large);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.form-card {
+  padding: 1.5rem;
+}
+
+/* ---------- الأزرار ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--radius-medium);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.button:hover {
+  text-decoration: none;
+}
+
+.button:focus-visible {
+  outline: 3px solid rgba(47, 93, 58, 0.35);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.button--primary {
+  background-color: var(--field-green);
+  color: #ffffff;
+}
+
+.button--primary:hover {
+  background-color: var(--field-green-dark);
+}
+
+.button--secondary {
+  background-color: var(--surface);
+  color: var(--field-green);
+  border-color: var(--field-green);
+}
+
+.button--secondary:hover {
+  background-color: var(--field-green-soft);
+}
+
+.button--gold {
+  background-color: var(--wheat-gold);
+  color: #3a2f06;
+}
+
+.button--gold:hover {
+  background-color: var(--wheat-gold-dark);
+  color: #ffffff;
+}
+
+.button--warning {
+  background-color: var(--surface);
+  color: #b45f0e;
+  border-color: #e8a838;
+}
+
+.button--warning:hover {
+  background-color: #fef3e2;
+}
+
+.button--danger {
+  background-color: var(--surface);
+  color: var(--danger-red);
+  border-color: var(--danger-red);
+}
+
+.button--danger:hover {
+  background-color: var(--danger-red-soft);
+}
+
+.button--small {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+/* ---------- الحقول ---------- */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.1rem;
+  align-items: start;
+}
+
+.form-grid__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field-group--full {
+  grid-column: 1 / -1;
+}
+
+.field-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.field-input {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-medium);
+  background-color: #ffffff;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  transition: border-color 0.15s ease;
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: var(--field-green);
+  box-shadow: 0 0 0 3px rgba(47, 93, 58, 0.18);
+}
+
+.field-input--invalid {
+  border-color: var(--danger-red);
+  background-color: var(--danger-red-soft);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--danger-red);
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+/* ---------- أدوات البحث ---------- */
+
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-large);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.filters-bar .field-group {
+  flex: 1 1 220px;
+}
+
+/* ---------- قائمة الأراضي ---------- */
+
+.lands-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.land-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border-color);
+  border-inline-start: 5px solid var(--field-green);
+  border-radius: var(--radius-large);
+  padding: 1.1rem 1.25rem;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.land-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.land-card__name {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.land-card__name a {
+  color: var(--field-green-dark);
+}
+
+.land-card__area {
+  background-color: var(--field-green-soft);
+  color: var(--field-green-dark);
+  border-radius: 999px;
+  padding: 0.15rem 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.land-card__soil {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.land-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* ---------- الحالات الفارغة ---------- */
+
+.empty-state {
+  background-color: #f7faf5;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-large);
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.empty-state__message {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+.empty-state__action {
+  margin-top: 1rem;
+}
+
+/* ---------- الخريطة ---------- */
+
+.location-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.location-picker__map {
+  height: 340px;
+  width: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-large);
+  background-color: #dfe7dc;
+  z-index: 0;
+}
+
+.location-picker__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.location-picker__hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+/* ---------- تفاصيل الأرض ---------- */
+
+.summary-list {
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.summary-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.summary-list__item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.summary-list dt {
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin: 0;
+}
+
+.summary-list dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ---------- جدول سجل الزراعة ---------- */
+
+.records-table__wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-large);
+}
+
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+  background-color: var(--surface);
+}
+
+.records-table th,
+.records-table td {
+  padding: 0.75rem 0.9rem;
+  text-align: right;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.95rem;
+}
+
+.records-table thead th {
+  background-color: var(--field-green);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.records-table tbody tr:nth-child(even) {
+  background-color: #f7faf5;
+}
+
+.records-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-badge--planted {
+  background-color: var(--field-green-soft);
+  color: var(--field-green-dark);
+}
+
+.status-badge--harvested {
+  background-color: #f6ecc9;
+  color: #7a6212;
+}
+
+/* ---------- صفحة غير موجودة ---------- */
+
+.not-found {
+  background-color: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-large);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  box-shadow: var(--shadow-soft);
+}
+
+/* ---------- أيقونات الأرض والتربة ---------- */
+
+.land-card__icon {
+  margin-left: 0.5rem;
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+.soil-icon {
+  margin-left: 0.4rem;
+  font-size: 1em;
+}
+
+.land-icon-display {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.page-title__icon {
+  margin-left: 0.5rem;
+  font-size: 1em;
+}
+
+.soil-type-icon {
+  margin-left: 0.4rem;
+}
+
+/* ---------- إجراءات الجدول ---------- */
+
+.table-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- نموذج التعديل ---------- */
+
+.form-grid--edit {
+  border-top: 1px solid var(--border-color);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+.land-card.archived {
+  opacity: 0.6;
+  border-inline-start-color: var(--wheat-gold);
+}
+
+/* ---------- صفحة الأرشيف ---------- */
+
+.archive-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.archive-page__title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--field-green-dark);
+}
+
+/* ---------- الاستجابة للشاشات الصغيرة ---------- */
+
+@media (max-width: 640px) {
+  .app-main {
+    padding: 1.1rem 0.85rem 2.5rem;
+  }
+
+  .page-title {
+    font-size: 1.4rem;
+  }
+
+  .page__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page__header .button,
+  .page__actions .button {
+    flex: 1 1 auto;
+  }
+
+  .card,
+  .form-card {
+    padding: 1rem;
+  }
+
+  .filters-bar {
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  .location-picker__map {
+    height: 300px;
+  }
+
+  .location-picker__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .records-table th,
+  .records-table td {
+    padding: 0.6rem 0.7rem;
+    font-size: 0.88rem;
+  }
+
+  .land-card__actions .button {
+    flex: 1 1 auto;
+  }
+}
